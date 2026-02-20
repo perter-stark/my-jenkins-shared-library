@@ -1,0 +1,26 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "DependencyCheck",
+            "request": "launch",
+            "mainClass": "test.java.org.devops.debug.DependencyCheck"
+        },
+        {
+            "type": "java",
+            "name": "DebugMain",
+            "request": "launch",
+            "mainClass": "main.java.org.devops.debug.DebugMain"
+        },
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}"
+        }
+    ]
+}

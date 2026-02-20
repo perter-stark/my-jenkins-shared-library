@@ -1,0 +1,70 @@
+# resources/step-templates/nodejs-build.yml
+name: nodejs-build
+description: Node.js项目标准构建流程
+version: 1.0
+
+parameters:
+  node_version:
+    type: string
+    default: "16"
+    description: "Node.js版本"
+  npm_script:
+    type: string
+    default: "build"
+    description: "npm脚本名称"
+  run_lint:
+    type: boolean
+    default: true
+    description: "是否运行代码检查"
+  run_tests:
+    type: boolean
+    default: true
+    description: "是否运行测试"
+  build_docker:
+    type: boolean
+    default: false
+    description: "是否构建Docker镜像"
+
+steps:
+  - name: "代码检出"
+    type: git
+    params:
+      branch: ${params.branch}
+  
+  - name: "安装依赖"
+    type: nodejs
+    params:
+      nodeVersion: ${params.node_version}
+      command: |
+        console.log('Installing dependencies...')
+      installDeps: true
+  
+  - name: "代码检查"
+    type: nodejs
+    when: ${params.run_lint}
+    params:
+      nodeVersion: ${params.node_version}
+      script: "node_modules/.bin/eslint src/"
+  
+  - name: "单元测试"
+    type: nodejs
+    when: ${params.run_tests}
+    params:
+      nodeVersion: ${params.node_version}
+      script: "npm test"
+  
+  - name: "构建应用"
+    type: nodejs
+    params:
+      nodeVersion: ${params.node_version}
+      script: "npm run ${params.npm_script}"
+  
+  - name: "Docker构建"
+    type: docker
+    when: ${params.build_docker}
+    params:
+      dockerfile: "Dockerfile"
+      tags: 
+        - "latest"
+        - ${env.BUILD_NUMBER}
+      push: true

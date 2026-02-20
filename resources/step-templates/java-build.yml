@@ -1,0 +1,74 @@
+# resources/step-templates/java-build.yml
+name: java-build
+description: Java项目标准构建流程
+version: 1.0
+
+parameters:
+  jdk_version:
+    type: string
+    default: "11"
+    description: "JDK版本"
+  maven_goals:
+    type: string
+    default: "clean package"
+    description: "Maven构建目标"
+  run_tests:
+    type: boolean
+    default: true
+    description: "是否运行测试"
+  sonar_scan:
+    type: boolean
+    default: false
+    description: "是否进行Sonar扫描"
+  docker_build:
+    type: boolean
+    default: false
+    description: "是否构建Docker镜像"
+
+steps:
+  - name: "代码检出"
+    type: git
+    params:
+      branch: ${params.branch}
+  
+  - name: "版本信息"
+    type: shell
+    params:
+      command: |
+        echo "Java Version:"
+        java -version
+        echo "Maven Version:"
+        mvn -version
+  
+  - name: "Maven构建"
+    type: maven
+    params:
+      goals: ${params.maven_goals}
+      jdk: ${params.jdk_version}
+      skipTests: ${!params.run_tests}
+  
+  - name: "单元测试"
+    type: maven
+    when: ${params.run_tests}
+    params:
+      goals: "test"
+      jdk: ${params.jdk_version}
+      collectReports: true
+  
+  - name: "Sonar扫描"
+    type: sonar
+    when: ${params.sonar_scan}
+    params:
+      projectKey: ${env.JOB_NAME}
+      projectName: ${env.JOB_NAME}
+      waitForQualityGate: true
+  
+  - name: "Docker构建"
+    type: docker
+    when: ${params.docker_build}
+    params:
+      dockerfile: "Dockerfile"
+      tags: 
+        - "latest"
+        - ${env.BUILD_NUMBER}
+      push: true

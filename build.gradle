@@ -1,0 +1,85 @@
+// 添加应用插件
+plugins {
+    id 'groovy'
+    id 'java-library'
+    id 'application'
+    id 'idea'
+}
+
+// 配置主类
+application {
+    mainClass = 'org.devops.debug.DebugMain'
+}
+
+group = 'org.devops'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://repo.jenkins-ci.org/releases/'
+    }
+}
+
+dependencies {
+    // Groovy 核心依赖 - 这是解决你当前错误的关键
+    implementation 'org.codehaus.groovy:groovy-all:3.0.19'
+    // 或者使用更轻量的版本
+    // implementation 'org.codehaus.groovy:groovy:3.0.19'
+    // implementation 'org.codehaus.groovy:groovy-jsr223:3.0.19'
+    
+    // Jenkins Pipeline API (编译时依赖)
+    compileOnly 'org.jenkins-ci.plugins.workflow:workflow-step-api:2.24'
+    compileOnly 'org.jenkins-ci.plugins.workflow:workflow-cps:2.90'
+    compileOnly 'org.jenkins-ci.plugins:pipeline-utility-steps:2.15.0'
+    compileOnly 'org.jenkins-ci.plugins.workflow:workflow-step-api:2.24'
+    // compileOnly 'org.jenkins-ci.main:jenkins-core:2.332.4'
+    
+    // YAML 解析
+    implementation 'org.yaml:snakeyaml:1.33'
+    
+   // 测试依赖 - 版本要与 Groovy 匹配
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.spockframework:spock-core:2.3-groovy-3.0'
+}
+
+application {
+    mainClass = 'org.devops.debug.DebugMain'
+}
+
+java {
+    // sourceCompatibility = JavaVersion.VERSION_1_8
+    // targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = 17
+    targetCompatibility = 17
+}
+
+
+// 确保源码目录被正确识别
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java']
+        }
+        groovy {
+            srcDirs = ['src/main/groovy', 'vars']
+        }
+        resources {
+            srcDirs = ['resources']
+        }
+    }
+}
+
+//main.java.org.devops.debug
+// 添加调试任务
+task debug(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.devops.debug.DebugMain'
+    debug = true
+}
+
+task debugHelper(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.devops.debug.DebugHelper'
+    debug = true
+}
